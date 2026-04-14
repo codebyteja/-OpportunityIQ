@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpportunityIQ – Smart Internship Finder for Students</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4ff; color: #1a1a2e; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { font-size: 26px; font-weight: 700; }
+  header h1 span { color: #4fc3f7; }
+  header p { font-size: 13px; color: #90caf9; margin-top: 4px; }
+  .badge { background: #4fc3f7; color: #1a1a2e; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+
+  .steps { display: flex; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
+  .step-btn {
+    padding: 10px 22px; border-radius: 25px; border: 2px solid #c5cae9;
+    background: white; font-size: 14px; cursor: pointer; font-weight: 600;
+    transition: all 0.2s; color: #5c6bc0;
+  }
+  .step-btn.active { background: #3949ab; color: white; border-color: #3949ab; }
+  .step-btn.done { background: #e8f5e9; color: #2e7d32; border-color: #81c784; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: white; border-radius: 16px; padding: 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07); margin-bottom: 24px;
+  }
+  .card h2 { font-size: 20px; margin-bottom: 18px; color: #1a237e; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 13px; font-weight: 600; color: #5c6bc0; }
+  input, select, textarea {
+    padding: 10px 14px; border: 1.5px solid #c5cae9; border-radius: 10px;
+    font-size: 14px; outline: none; transition: border 0.2s; font-family: inherit;
+    color: #1a1a2e;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #3949ab; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    padding: 12px 28px; border-radius: 25px; border: none;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: #3949ab; color: white; }
+  .btn-primary:hover { background: #283593; transform: translateY(-1px); }
+  .btn-ai { background: linear-gradient(135deg, #0288d1, #4fc3f7); color: white; }
+  .btn-ai:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .skills-box { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .skill-tag {
+    background: #e8eaf6; color: #3949ab; padding: 5px 14px;
+    border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid #c5cae9; transition: all 0.2s;
+  }
+  .skill-tag.selected { background: #3949ab; color: white; border-color: #3949ab; }
+
+  .job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .job-card {
+    background: white; border-radius: 14px; padding: 20px;
+    border: 1.5px solid #e8eaf6; transition: all 0.2s;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .job-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(57,73,171,0.15); border-color: #9fa8da; }
+  .job-card .company { font-size: 13px; color: #7986cb; font-weight: 600; margin-bottom: 4px; }
+  .job-card .title { font-size: 16px; font-weight: 700; color: #1a237e; margin-bottom: 8px; }
+  .job-card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .tag { background: #f3f4ff; color: #3949ab; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .tag.green { background: #e8f5e9; color: #2e7d32; }
+  .tag.orange { background: #fff3e0; color: #e65100; }
+  .job-card .meta { font-size: 12px; color: #9e9e9e; margin-bottom: 12px; }
+  .match-score {
+    display: inline-block; padding: 3px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; margin-bottom: 10px;
+  }
+  .match-high { background: #e8f5e9; color: #2e7d32; }
+  .match-mid { background: #fff3e0; color: #e65100; }
+  .apply-btn {
+    width: 100%; padding: 10px; border-radius: 10px; border: none;
+    background: #3949ab; color: white; font-weight: 700;
+    font-size: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .apply-btn:hover { background: #283593; }
+
+  .ai-output {
+    background: #f3f4ff; border-radius: 12px; padding: 20px;
+    border-left: 4px solid #3949ab; white-space: pre-wrap; font-size: 14px;
+    line-height: 1.7; color: #1a1a2e; min-height: 80px;
+  }
+  .loading { color: #7986cb; font-style: italic; }
+
+  .profile-summary {
+    background: linear-gradient(135deg, #e8eaf6, #f3f4ff);
+    border-radius: 12px; padding: 18px; margin-top: 16px;
+    border: 1.5px solid #c5cae9;
+  }
+  .profile-summary h3 { color: #3949ab; font-size: 16px; margin-bottom: 10px; }
+  .profile-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: 14px; }
+  .profile-row strong { color: #5c6bc0; min-width: 100px; }
+
+  .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+  .filter-bar select { padding: 8px 14px; border-radius: 25px; border: 1.5px solid #c5cae9; font-size: 13px; background: white; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: white; border-radius: 12px; padding: 18px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .stat-card .num { font-size: 28px; font-weight: 700; color: #3949ab; }
+  .stat-card .lbl { font-size: 12px; color: #9e9e9e; margin-top: 4px; }
+
+  .modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 20px; padding: 32px;
+    max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;
+  }
+  .modal h3 { font-size: 18px; color: #1a237e; margin-bottom: 16px; }
+  .close-btn { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: #9e9e9e; }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Opportunity<span>IQ</span></h1>
+    <p>AI-Powered Internship & Job Finder for Students</p>
+  </div>
+  <span class="badge">Powered by Gemini AI</span>
+</header>
+
+<div class="container">
+
+  <div class="steps">
+    <button class="step-btn active" onclick="goTo(0)">① My Profile</button>
+    <button class="step-btn" onclick="goTo(1)">② Find Opportunities</button>
+    <button class="step-btn" onclick="goTo(2)">③ AI Cover Letter</button>
+  </div>
+
+  <!-- SECTION 0: Profile -->
+  <div class="section active" id="sec0">
+    <div class="card">
+      <h2>🎓 Your Student Profile</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input id="p_name" type="text" placeholder="e.g. Teja Chindam" />
+        </div>
+        <div class="form-group">
+          <label>College</label>
+          <input id="p_college" type="text" placeholder="e.g. CMR Technical Campus" />
+        </div>
+        <div class="form-group">
+          <label>Degree & Branch</label>
+          <input id="p_degree" type="text" placeholder="e.g. B.Tech CSE" />
+        </div>
+        <div class="form-group">
+          <label>Graduation Year</label>
+          <select id="p_year">
+            <option>2025</option>
+            <option selected>2026</option>
+            <option>2027</option>
+            <option>2028</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>CGPA / Percentage</label>
+          <input id="p_cgpa" type="text" placeholder="e.g. 8.5" />
+        </div>
+        <div class="form-group">
+          <label>Preferred Role</label>
+          <select id="p_role">
+            <option>Frontend Developer</option>
+            <option>Backend Developer</option>
+            <option>Full Stack Developer</option>
+            <option>AI/ML Engineer</option>
+            <option>Data Analyst</option>
+            <option>UI/UX Designer</option>
+            <option>DevOps Engineer</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Skills (click to select)</label>
+          <div class="skills-box" id="skillsBox">
+            <span class="skill-tag" onclick="toggleSkill(this)">HTML/CSS</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">JavaScript</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">React.js</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Python</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Node.js</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Firebase</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">SQL</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Machine Learning</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Flutter</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Git/GitHub</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">REST APIs</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Figma</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">Java</span>
+            <span class="skill-tag" onclick="toggleSkill(this)">C/C++</span>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>About You (brief intro)</label>
+          <textarea id="p_about" placeholder="e.g. Passionate CSE student with experience in web development and AI projects. Built CanteenIQ and IoT surveillance systems..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>LinkedIn URL</label>
+          <input id="p_linkedin" type="text" placeholder="linkedin.com/in/yourname" />
+        </div>
+        <div class="form-group">
+          <label>GitHub URL</label>
+          <input id="p_github" type="text" placeholder="github.com/yourname" />
+        </div>
+      </div>
+      <br>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Profile & Find Opportunities →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 1: Opportunities -->
+  <div class="section" id="sec1">
+    <div class="stat-row" id="statsRow">
+      <div class="stat-card"><div class="num" id="st1">0</div><div class="lbl">Matches Found</div></div>
+      <div class="stat-card"><div class="num" id="st2">0</div><div class="lbl">High Match</div></div>
+      <div class="stat-card"><div class="num" id="st3">0</div><div class="lbl">Platforms</div></div>
+    </div>
+
+    <div class="filter-bar">
+      <strong style="font-size:14px; color:#5c6bc0;">Filter:</strong>
+      <select onchange="filterJobs(this.value)">
+        <option value="all">All Types</option>
+        <option value="internship">Internships Only</option>
+        <option value="job">Jobs Only</option>
+      </select>
+      <select onchange="filterPlatform(this.value)">
+        <option value="all">All Platforms</option>
+        <option value="Internshala">Internshala</option>
+        <option value="LinkedIn">LinkedIn</option>
+        <option value="Unstop">Unstop</option>
+        <option value="Naukri">Naukri</option>
+      </select>
+      <button class="btn btn-ai" onclick="loadAIJobs()" style="padding:8px 20px; font-size:13px;">✨ Refresh AI Matches</button>
+    </div>
+
+    <div class="job-grid" id="jobGrid">
+      <div style="grid-column:1/-1; text-align:center; color:#9e9e9e; padding:40px;">
+        Save your profile first to see matched opportunities!
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: AI Cover Letter -->
+  <div class="section" id="sec2">
+    <div class="card">
+      <h2>✍️ AI Cover Letter Generator</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input id="cl_company" type="text" placeholder="e.g. Google, Infosys, TCS" />
+        </div>
+        <div class="form-group">
+          <label>Job/Internship Role</label>
+          <input id="cl_role" type="text" placeholder="e.g. Frontend Developer Intern" />
+        </div>
+        <div class="form-group full">
+          <label>Job Description (paste key points)</label>
+          <textarea id="cl_jd" placeholder="e.g. Looking for React developer with knowledge of REST APIs, Firebase..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Tone</label>
+          <select id="cl_tone">
+            <option>Professional & Formal</option>
+            <option>Enthusiastic & Energetic</option>
+            <option>Concise & Direct</option>
+          </select>
+        </div>
+      </div>
+      <br>
+      <button class="btn btn-ai" onclick="generateCoverLetter()">✨ Generate with Gemini AI</button>
+    </div>
+
+    <div class="card" id="clOutputCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 style="margin:0;">📄 Your Cover Letter</h2>
+        <button class="btn btn-primary" onclick="copyLetter()" style="padding:8px 20px; font-size:13px;">📋 Copy</button>
+      </div>
+      <div class="ai-output" id="clOutput"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Apply Modal -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <h3 id="modalTitle">Apply for this opportunity</h3>
+    <div id="modalBody"></div>
+    <br>
+    <button class="btn btn-ai" onclick="goToSection2FromModal()">✨ Generate Cover Letter for This Job</button>
+  </div>
+</div>
+
+<script>
+const GEMINI_KEY = "AIzaSyDemo_ReplaceWithYourKey"; // Replace with real key
+
+let profile = {};
+let currentJobs = [];
+let selectedJobForCL = {};
+
+const SAMPLE_JOBS = [
+  { id:1, title:"Frontend Developer Intern", company:"Zoho Corporation", type:"internship", platform:"Internshala", location:"Remote", stipend:"₹10,000/mo", duration:"3 months", skills:["HTML/CSS","JavaScript","React.js"], match:95 },
+  { id:2, title:"Python Developer Intern", company:"TCS iON", type:"internship", platform:"Naukri", location:"Hyderabad", stipend:"₹8,000/mo", duration:"6 months", skills:["Python","REST APIs","SQL"], match:88 },
+  { id:3, title:"AI/ML Intern", company:"Google India", type:"internship", platform:"LinkedIn", location:"Bangalore", stipend:"₹25,000/mo", duration:"3 months", skills:["Python","Machine Learning"], match:72 },
+  { id:4, title:"Full Stack Developer", company:"Wipro", type:"job", platform:"LinkedIn", location:"Hyderabad", stipend:"₹4.5 LPA", duration:"Full-time", skills:["JavaScript","Node.js","React.js"], match:85 },
+  { id:5, title:"Web Dev Hackathon", company:"Unstop Challenge", type:"internship", platform:"Unstop", location:"Online", stipend:"Prize ₹50,000", duration:"Competition", skills:["HTML/CSS","JavaScript","Firebase"], match:92 },
+  { id:6, title:"React Developer Intern", company:"Infosys", type:"internship", platform:"Internshala", location:"Remote", stipend:"₹12,000/mo", duration:"4 months", skills:["React.js","JavaScript","Git/GitHub"], match:90 },
+];
+
+function toggleSkill(el) { el.classList.toggle("selected"); }
+
+function getSelectedSkills() {
+  return [...document.querySelectorAll(".skill-tag.selected")].map(e => e.textContent);
+}
+
+function saveProfile() {
+  const name = document.getElementById("p_name").value.trim();
+  if (!name) { alert("Please enter your name!"); return; }
+  profile = {
+    name, college: document.getElementById("p_college").value,
+    degree: document.getElementById("p_degree").value,
+    year: document.getElementById("p_year").value,
+    cgpa: document.getElementById("p_cgpa").value,
+    role: document.getElementById("p_role").value,
+    skills: getSelectedSkills(),
+    about: document.getElementById("p_about").value,
+    linkedin: document.getElementById("p_linkedin").value,
+    github: document.getElementById("p_github").value,
+  };
+  document.querySelectorAll(".step-btn")[0].classList.add("done");
+  goTo(1);
+  loadAIJobs();
+}
+
+function loadAIJobs() {
+  const grid = document.getElementById("jobGrid");
+  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#7986cb;">🔍 Finding best matches for you...</div>`;
+
+  setTimeout(() => {
+    const skills = profile.skills || [];
+    currentJobs = SAMPLE_JOBS.map(j => {
+      const overlap = j.skills.filter(s => skills.includes(s)).length;
+      const boost = overlap * 5;
+      return { ...j, match: Math.min(99, j.match + boost) };
+    }).sort((a,b) => b.match - a.match);
+
+    renderJobs(currentJobs);
+    document.getElementById("st1").textContent = currentJobs.length;
+    document.getElementById("st2").textContent = currentJobs.filter(j=>j.match>=85).length;
+    document.getElementById("st3").textContent = [...new Set(currentJobs.map(j=>j.platform))].length;
+  }, 1200);
+}
+
+function renderJobs(jobs) {
+  const grid = document.getElementById("jobGrid");
+  if (!jobs.length) { grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#9e9e9e;padding:40px;">No matches found.</div>`; return; }
+  grid.innerHTML = jobs.map(j => `
+    <div class="job-card">
+      <div class="company">${j.platform} • ${j.location}</div>
+      <div class="title">${j.title}</div>
+      <div class="company" style="color:#1a237e">${j.company}</div>
+      <span class="match-score ${j.match>=85?'match-high':'match-mid'}">${j.match}% Match</span>
+      <div class="tags">
+        <span class="tag ${j.type==='internship'?'green':'orange'}">${j.type==='internship'?'Internship':'Job'}</span>
+        ${j.skills.slice(0,2).map(s=>`<span class="tag">${s}</span>`).join("")}
+      </div>
+      <div class="meta">💰 ${j.stipend} &nbsp;|&nbsp; ⏱ ${j.duration}</div>
+      <button class="apply-btn" onclick="openApplyModal(${j.id})">View & Apply →</button>
+    </div>
+  `).join("");
+}
+
+function filterJobs(type) {
+  if (type === "all") renderJobs(currentJobs);
+  else renderJobs(currentJobs.filter(j=>j.type===type));
+}
+
+function filterPlatform(p) {
+  if (p === "all") renderJobs(currentJobs);
+  else renderJobs(currentJobs.filter(j=>j.platform===p));
+}
+
+function openApplyModal(id) {
+  const job = SAMPLE_JOBS.find(j=>j.id===id);
+  selectedJobForCL = job;
+  document.getElementById("modalTitle").textContent = `${job.title} at ${job.company}`;
+  document.getElementById("modalBody").innerHTML = `
+    <div style="background:#f3f4ff;border-radius:10px;padding:16px;margin-bottom:14px;">
+      <div style="font-size:14px;line-height:2;">
+        <strong>Platform:</strong> ${job.platform}<br>
+        <strong>Location:</strong> ${job.location}<br>
+        <strong>Stipend:</strong> ${job.stipend}<br>
+        <strong>Duration:</strong> ${job.duration}<br>
+        <strong>Skills Required:</strong> ${job.skills.join(", ")}
+      </div>
+    </div>
+    <p style="font-size:13px;color:#5c6bc0;">Apply directly on ${job.platform}:</p>
+    <a href="${getPlatformLink(job.platform)}" target="_blank" 
+       style="display:inline-block;background:#3949ab;color:white;padding:10px 24px;border-radius:25px;text-decoration:none;font-weight:700;font-size:14px;margin-top:8px;">
+      Open ${job.platform} →
+    </a>
+  `;
+  document.getElementById("applyModal").classList.add("open");
+}
+
+function getPlatformLink(p) {
+  const links = {
+    "Internshala": "https://internshala.com",
+    "LinkedIn": "https://linkedin.com/jobs",
+    "Unstop": "https://unstop.com",
+    "Naukri": "https://naukri.com"
+  };
+  return links[p] || "#";
+}
+
+function closeModal() { document.getElementById("applyModal").classList.remove("open"); }
+
+function goToSection2FromModal() {
+  closeModal();
+  document.getElementById("cl_company").value = selectedJobForCL.company || "";
+  document.getElementById("cl_role").value = selectedJobForCL.title || "";
+  document.getElementById("cl_jd").value = `Skills required: ${(selectedJobForCL.skills||[]).join(", ")}. ${selectedJobForCL.duration} ${selectedJobForCL.type}.`;
+  goTo(2);
+}
+
+async function generateCoverLetter() {
+  const company = document.getElementById("cl_company").value.trim();
+  const role = document.getElementById("cl_role").value.trim();
+  const jd = document.getElementById("cl_jd").value.trim();
+  const tone = document.getElementById("cl_tone").value;
+  if (!company || !role) { alert("Enter company and role!"); return; }
+
+  const output = document.getElementById("clOutput");
+  const card = document.getElementById("clOutputCard");
+  card.style.display = "block";
+  output.innerHTML = `<span class="loading">✨ Gemini AI is writing your cover letter...</span>`;
+
+  const prompt = `Write a ${tone} cover letter for a student applying to ${company} for the role of ${role}.
+Student profile:
+- Name: ${profile.name || "Student"}
+- College: ${profile.college || "Engineering College"}
+- Degree: ${profile.degree || "B.Tech CSE"}
+- Graduation Year: ${profile.year || "2027"}
+- Skills: ${(profile.skills||[]).join(", ") || "Web Development, Python"}
+- About: ${profile.about || "Passionate CSE student"}
+- GitHub: ${profile.github || ""}
+- LinkedIn: ${profile.linkedin || ""}
+Job Description: ${jd || "Software development internship"}
+Write a complete, ready-to-send cover letter. Make it personal and compelling.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || "Could not generate. Please try again.";
+    output.textContent = text;
+  } catch(e) {
+    output.textContent = `Dear Hiring Team at ${company},\n\nI am ${profile.name||"[Your Name]"}, a ${profile.degree||"B.Tech CSE"} student at ${profile.college||"[College]"} graduating in ${profile.year||"2027"}. I am excited to apply for the ${role} position.\n\nWith hands-on experience in ${(profile.skills||["web development"]).slice(0,3).join(", ")}, I have built real-world projects including AI-powered web applications and IoT systems. My technical skills combined with my passion for solving real problems make me a strong fit for your team.\n\n${profile.about||""}\n\nI would love the opportunity to contribute to ${company} and grow as a developer. Please find my GitHub at ${profile.github||"[github link]"} for project references.\n\nThank you for your consideration.\n\nSincerely,\n${profile.name||"[Your Name]"}`;
+  }
+}
+
+function copyLetter() {
+  const text = document.getElementById("clOutput").textContent;
+  navigator.clipboard.writeText(text).then(() => alert("✅ Cover letter copied!"));
+}
+
+function goTo(n) {
+  document.querySelectorAll(".section").forEach((s,i) => s.classList.toggle("active", i===n));
+  document.querySelectorAll(".step-btn").forEach((b,i) => {
+    b.classList.toggle("active", i===n);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+</script>
+</body>
+</html>
